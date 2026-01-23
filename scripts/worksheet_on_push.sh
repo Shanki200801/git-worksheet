@@ -54,7 +54,7 @@ STATS=""
 DIFFS=""
 REFS=""
 
-while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
+printf "%s\n" "$INPUT" | while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
   if [ -z "$local_ref" ]; then
     continue
   fi
@@ -84,9 +84,7 @@ while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
   STATS="$STATS\n### $local_ref ($RANGE)\n$(git diff --stat "$RANGE" 2>/dev/null || true)"
   DIFFS="$DIFFS\n### $local_ref ($RANGE)\n$(git diff "$RANGE" 2>/dev/null || true)"
 
-done <<'PUSH_INPUT'
-$INPUT
-PUSH_INPUT
+done
 
 # Find most recent worksheet for this repo (any branch)
 PREV_FILE=$(python3 - <<'PY'
