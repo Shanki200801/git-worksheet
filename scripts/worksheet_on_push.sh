@@ -38,6 +38,11 @@ mkdir -p "$OUT_DIR"
 # Read stdin lines from pre-push (local_ref local_sha remote_ref remote_sha)
 INPUT=$(cat || true)
 if [ -z "$INPUT" ]; then
+  if [ "${WORKSHEET_DEBUG:-0}" = "1" ]; then
+    DEBUG_DIR="$HOME/Documents/Worksheets/_debug"
+    mkdir -p "$DEBUG_DIR"
+    printf "%s\n" "$(date +%Y-%m-%dT%H:%M:%S) empty pre-push stdin" >> "$DEBUG_DIR/push.log"
+  fi
   exit 0
 fi
 
@@ -214,6 +219,18 @@ PY
 then
   printf "%s" "$AI_OUTPUT" > "$OUT_FILE"
 else
+  if [ "${WORKSHEET_DEBUG:-0}" = "1" ]; then
+    DEBUG_DIR="$HOME/Documents/Worksheets/_debug"
+    mkdir -p "$DEBUG_DIR"
+    {
+      printf "---- %s ----\n" "$(date +%Y-%m-%dT%H:%M:%S)"
+      printf "AI_BIN=%s\n" "$AI_BIN"
+      printf "AI_OUTPUT:\n%s\n" "$AI_OUTPUT"
+      printf "INPUT:\n%s\n" "$INPUT"
+      printf "REFS:\n%s\n" "$REFS"
+      printf "RANGES:\n%s\n" "$RANGES"
+    } >> "$DEBUG_DIR/push.log"
+  fi
   python3 - <<PY
 import json
 
