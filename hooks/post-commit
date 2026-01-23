@@ -1,0 +1,3 @@
+#!/bin/sh
+"$HOME/.config/git/hooks/scripts/worksheet_on_commit.sh" || true
+exit 0

@@ -1,0 +1,3 @@
+#!/bin/sh
+"$HOME/.config/git/hooks/scripts/worksheet_on_push.sh" || true
+exit 0
