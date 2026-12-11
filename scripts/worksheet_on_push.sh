@@ -123,7 +123,7 @@ if [ -n "$PREV_FILE" ] && [ -f "$PREV_FILE" ]; then
 fi
 
 # Trim diff to avoid huge prompts
-TRIMMED_DIFF=$(printf "%s" "$DIFFS" | python3 - <<'PY'
+TRIMMED_DIFF=$(printf "%s" "$DIFFS" | python3 -c "$(cat <<'PY'
 import sys
 text = sys.stdin.read()
 max_len = 20000
@@ -134,6 +134,7 @@ else:
     tail = text[-4000:]
     print(head + "\n...\n[diff truncated]\n...\n" + tail)
 PY
+)"
 )
 
 PROMPT_FILE=$(mktemp)
@@ -177,7 +178,7 @@ $TRIMMED_DIFF
 EOF
 
 # Build refs JSON for fallback
-REFS_JSON=$(printf "%s" "$REFS" | python3 - <<'PY'
+REFS_JSON=$(printf "%s" "$REFS" | python3 -c "$(cat <<'PY'
 import sys
 import json
 refs = []
@@ -195,6 +196,7 @@ for line in sys.stdin.read().strip().splitlines():
     })
 print(json.dumps(refs))
 PY
+)"
 )
 
 # Call AI provider
@@ -208,7 +210,7 @@ fi
 rm -f "$PROMPT_FILE"
 
 # If AI output looks like JSON, store it. Otherwise, write fallback JSON.
-if printf "%s" "$AI_OUTPUT" | python3 - <<'PY'
+if printf "%s" "$AI_OUTPUT" | python3 -c "$(cat <<'PY'
 import json, sys
 try:
     json.loads(sys.stdin.read())
@@ -216,6 +218,7 @@ except Exception:
     sys.exit(1)
 sys.exit(0)
 PY
+)"
 then
   printf "%s" "$AI_OUTPUT" > "$OUT_FILE"
 else
